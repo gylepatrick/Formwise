@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Online quizzes and examinations" />
+    <title>Formwise — Online Exams</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">F</span> Formwise</a>
+      <div class="top-actions">
+        <span id="user-label" class="muted"></span>
+        <button id="sign-in" class="btn btn-google">
+          <span class="google-g">G</span> Sign in with Google
+        </button>
+        <button id="sign-out" class="btn btn-ghost hidden">Sign out</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="welcome" class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">ASSESSMENTS, MADE SIMPLE</span>
+          <h1>Thoughtful exams.<br /><span>Clear results.</span></h1>
+          <p>
+            Create assessments, take them in a focused exam environment, and
+            review results with automatic scoring and class analytics.
+          </p>
+          <button id="welcome-sign-in" class="btn btn-primary">
+            Continue with Google <span>→</span>
+          </button>
+          <p class="fineprint">
+            Teachers sign in with Google. Students can take shared exams with
+            just their name.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <span class="live-dot"></span> EXAM OVERVIEW
+            <span class="pill">Preview</span>
+          </div>
+          <div class="fake-question">
+            Which habit helps you learn consistently?
+          </div>
+          <div class="fake-option selected">✓ A little practice every day</div>
+          <div class="fake-option">B. Cramming the night before</div>
+          <div class="fake-option">C. Skipping the instructions</div>
+          <div class="progress"><span></span></div>
+          <div class="hero-card-bottom">
+            <span>Question 3 of 10</span><strong>30%</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Public (shared link) screens: no login required -->
+      <section id="public-start" class="public-wrap hidden">
+        <div class="panel public-card">
+          <span class="eyebrow">EXAMINATION</span>
+          <h1 id="public-title">Loading…</h1>
+          <p id="public-instructions" class="muted"></p>
+          <div id="public-meta" class="exam-card-meta hidden">
+            <span id="public-duration"></span><span id="public-count"></span>
+          </div>
+          <form id="public-form" class="hidden">
+            <label
+              >Full name<input
+                id="public-name"
+                required
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Enter your full name"
+            /></label>
+            <label
+              >Class / ID number <span class="muted">(optional)</span
+              ><input
+                id="public-info"
+                maxlength="100"
+                placeholder="e.g. Grade 8 – Section A"
+            /></label>
+            <button class="btn btn-primary full" type="submit">
+              Start exam →
+            </button>
+            <p class="form-note">
+              The timer starts right away. Switching tabs or copy/paste may
+              trigger a warning, and two warnings submit your attempt.
+            </p>
+          </form>
+          <div id="public-error" class="empty-state hidden"></div>
+        </div>
+      </section>
+
+      <section id="public-done" class="public-wrap hidden">
+        <div class="panel public-card">
+          <div class="result-check">✓</div>
+          <span class="eyebrow">RESPONSE RECORDED</span>
+          <h1>Thank you!</h1>
+          <p class="muted">
+            Your answers have been submitted. You can now close this tab.
+          </p>
+        </div>
+      </section>
+
+      <section id="app" class="hidden">
+        <div class="welcome-row">
+          <div>
+            <span class="eyebrow">YOUR WORKSPACE</span>
+            <h1 id="dashboard-title">Dashboard</h1>
+            <p id="dashboard-subtitle" class="muted">
+              Manage your assessments.
+            </p>
+          </div>
+          <div id="role-switch-wrap" class="role-switch hidden">
+            <button class="role-btn active" data-role="student">Student</button>
+            <button class="role-btn" data-role="teacher">Teacher</button>
+          </div>
+        </div>
+
+        <section id="student-view">
+          <div class="section-heading">
+            <div>
+              <h2>Available examinations</h2>
+              <p class="muted">Choose an exam to begin.</p>
+            </div>
+          </div>
+          <div id="exam-list" class="exam-grid"></div>
+          <div id="student-results" class="panel hidden">
+            <h2>Your recent results</h2>
+            <div id="my-results"></div>
+          </div>
+        </section>
+
+        <section id="teacher-view" class="hidden">
+          <div class="stats-grid" id="stats-grid">
+            <article class="stat-card">
+              <span>Total exams</span><strong id="stat-exams">0</strong
+              ><small>Created in this workspace</small>
+            </article>
+            <article class="stat-card">
+              <span>Submissions</span><strong id="stat-submissions">0</strong
+              ><small>Completed attempts</small>
+            </article>
+            <article class="stat-card">
+              <span>Class average</span><strong id="stat-average">—</strong
+              ><small>Across graded submissions</small>
+            </article>
+            <article class="stat-card">
+              <span>Highest score</span><strong id="stat-high">—</strong
+              ><small>Best result so far</small>
+            </article>
+          </div>
+
+          <div class="panel">
+            <div class="section-heading">
+              <div>
+                <h2>Your examinations</h2>
+                <p class="muted">
+                  Share a link so students can take an exam with just their
+                  name.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="open-quiz-modal"
+                class="btn btn-primary"
+              >
+                ＋ Create quiz
+              </button>
+            </div>
+            <div id="teacher-exams"></div>
+          </div>
+
+          <div class="panel analytics-panel">
+            <div class="section-heading analytics-head">
+              <div>
+                <h2>Results &amp; analytics</h2>
+                <p class="muted">Summary per quiz and every student’s score.</p>
+              </div>
+              <label class="filter-field"
+                >Quiz
+                <select id="quiz-filter">
+                  <option value="all">All quizzes</option>
+                </select>
+              </label>
+            </div>
+            <div id="analytics-empty" class="empty-state">
+              No submissions yet. Results will appear here after students finish
+              an exam.
+            </div>
+            <div id="analytics-content" class="hidden">
+              <h3>Summary by quiz</h3>
+              <div id="quiz-summary-table"></div>
+              <h3 id="selection-title">All quizzes</h3>
+              <div id="quiz-summary-cards" class="summary-grid"></div>
+              <div class="chart-wrap">
+                <canvas
+                  id="score-chart"
+                  width="600"
+                  height="260"
+                  aria-label="Score distribution chart"
+                ></canvas>
+              </div>
+              <h3>Student results</h3>
+              <div id="submission-table"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <section id="exam-screen" class="exam-screen hidden">
+      <header class="exam-header">
+        <div>
+          <span class="eyebrow">FORMWISE EXAM</span>
+          <h2 id="active-exam-title">Examination</h2>
+        </div>
+        <div class="exam-meta">
+          <span id="timer" class="timer">30:00</span
+          ><button id="exit-exam" class="btn btn-ghost btn-small">
+            Exit exam
+          </button>
+        </div>
+      </header>
+      <div class="exam-layout">
+        <aside class="exam-sidebar">
+          <div class="monitor-status">
+            <span class="live-dot"></span
+            ><strong>Focus monitoring active</strong>
+          </div>
+          <p id="exam-student-name" class="muted small"></p>
+          <p class="muted small">
+            Your answers save automatically while you work.
+          </p>
+          <div class="warning-meter">
+            <span>Warnings</span><strong id="warning-count">0 / 2</strong>
+          </div>
+          <div class="warning-track"><span id="warning-fill"></span></div>
+          <div class="notice">
+            Switching tabs and clipboard copy/paste activity may trigger a
+            warning. Two warnings submit your attempt.
+          </div>
+          <button id="submit-exam" class="btn btn-primary full">
+            Submit examination
+          </button>
+        </aside>
+        <div class="question-column">
+          <div class="exam-instructions" id="exam-instructions-display"></div>
+          <form id="exam-form"><div id="exam-questions"></div></form>
+          <div class="exam-footer">
+            <span id="answer-progress" class="muted">0 answered</span
+            ><button id="submit-exam-bottom" class="btn btn-primary">
+              Submit answers
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="quiz-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quiz-modal-title"
+    >
+      <div class="modal quiz-modal">
+        <form id="create-exam-form">
+          <div class="quiz-modal-head">
+            <div>
+              <span class="eyebrow">NEW EXAMINATION</span>
+              <h2 id="quiz-modal-title">Create a quiz</h2>
+            </div>
+            <button
+              type="button"
+              id="quiz-modal-close"
+              class="icon-btn"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+          <div class="quiz-modal-body">
+            <label
+              >Exam title<input
+                id="exam-title"
+                required
+                maxlength="100"
+                placeholder="e.g. General Science — Chapter 1"
+            /></label>
+            <label
+              >Instructions<textarea
+                id="exam-instructions"
+                rows="3"
+                placeholder="Read each question carefully."
+              ></textarea>
+            </label>
+            <div class="two-col">
+              <label
+                >Time limit (minutes)<input
+                  id="exam-duration"
+                  type="number"
+                  min="1"
+                  max="300"
+                  value="30"
+                  required
+              /></label>
+              <label
+                >Passing score (%)<input
+                  id="exam-passing"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="60"
+                  required
+              /></label>
+            </div>
+            <div class="divider"></div>
+            <div class="section-heading">
+              <h3>Questions</h3>
+              <button
+                type="button"
+                id="add-question"
+                class="btn btn-ghost btn-small"
+              >
+                ＋ Add question
+              </button>
+            </div>
+            <div id="question-builder"></div>
+          </div>
+          <div class="quiz-modal-foot">
+            <button type="button" id="quiz-cancel" class="btn btn-ghost">
+              Cancel
+            </button>
+            <button class="btn btn-primary" type="submit">
+              Publish examination
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="warning-modal"
+      class="modal-backdrop hidden"
+      role="alertdialog"
+      aria-modal="true"
+    >
+      <div class="modal">
+        <div class="warning-icon">!</div>
+        <span class="eyebrow">EXAM WARNING</span>
+        <h2 id="warning-title">Please stay on the exam page</h2>
+        <p id="warning-message">Leaving the exam page has been detected.</p>
+        <p class="warning-tally" id="warning-tally">Warning 1 of 2</p>
+        <button id="dismiss-warning" class="btn btn-primary full">
+          I understand — return to exam
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="result-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal result-modal">
+        <div class="result-check">✓</div>
+        <span class="eyebrow">EXAM SUBMITTED</span>
+        <h2 id="result-heading">Your result</h2>
+        <div class="score-big" id="result-score">0%</div>
+        <p id="result-detail" class="muted"></p>
+        <div class="result-breakdown">
+          <div><strong id="result-correct">0</strong><span>Correct</span></div>
+          <div>
+            <strong id="result-total">0</strong><span>Total questions</span>
+          </div>
+          <div>
+            <strong id="result-points">0</strong><span>Points earned</span>
+          </div>
+        </div>
+        <button id="result-close" class="btn btn-primary full">
+          Back to dashboard
+        </button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+    <footer>
+      <span>Formwise</span><span>Designed for focused learning - Created by Gyle Patrick Lukinhay</span>
+    </footer>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
